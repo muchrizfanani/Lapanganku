@@ -3,8 +3,13 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'LapanganKu') · LapanganKu</title>
     <link rel="stylesheet" href="{{ asset('css/lapanganku.css') }}">
+    @vite('resources/js/app.js')
+    @if (session('api_access_token'))
+        <meta name="lapanganku-api-token" content="{{ session('api_access_token') }}">
+    @endif
 </head>
 <body>
     <header class="topbar">
@@ -30,6 +35,7 @@
         @if (session('status'))
             <div class="notice success">{{ session('status') }}</div>
         @endif
+        <div class="notice success" data-api-flash hidden aria-live="polite"></div>
         @yield('content')
     </main>
     <footer class="footer">Temukan venue olahraga dan kelola booking bersama LapanganKu.</footer>

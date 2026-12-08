@@ -26,6 +26,8 @@ h2 { margin: 0; font-size: 1.08rem; }
 .venue-card, .form-card, .auth-card { background: white; border: 1px solid #e2e8f0; border-radius: 18px; box-shadow: 0 8px 24px #0f172a08; }
 .venue-card { display: flex; align-items: center; gap: 18px; padding: 20px; }
 .venue-mark { width: 52px; height: 52px; flex: 0 0 52px; display: grid; place-items: center; border-radius: 15px; color: #047857; background: #d1fae5; font-size: 1.2rem; font-weight: 850; }
+.venue-card-image { width: 84px; height: 72px; flex: 0 0 84px; border-radius: 12px; object-fit: cover; }
+.venue-form-image, .venue-detail-image { display: block; width: min(100%, 520px); max-height: 320px; border-radius: 14px; object-fit: cover; }
 .venue-info { flex: 1; min-width: 0; }
 .venue-title-row { display: flex; align-items: center; gap: 12px; }
 .venue-info p { margin: 6px 0 0; color: #475569; }
@@ -34,6 +36,9 @@ h2 { margin: 0; font-size: 1.08rem; }
 .badge { border-radius: 999px; padding: 4px 9px; background: #dcfce7; color: #047857; font-size: .72rem; font-weight: 750; }
 .badge.limited { background: #fef3c7; color: #92400e; }
 .badge.full { background: #ffe4e6; color: #be123c; }
+.badge.pending { background: #fef3c7; color: #92400e; }
+.badge.rejected { background: #ffe4e6; color: #be123c; }
+.badge.confirmed, .badge.completed { background: #d1fae5; color: #047857; }
 .actions, .form-actions { display: flex; align-items: center; gap: 8px; }
 .actions form { margin: 0; }
 .button, .nav-button { display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 10px; padding: 10px 14px; cursor: pointer; font: inherit; font-size: .86rem; font-weight: 750; transition: .15s ease; }
@@ -43,6 +48,7 @@ h2 { margin: 0; font-size: 1.08rem; }
 .button.secondary:hover, .nav-button:hover { background: #e2e8f0; }
 .button.danger { color: #be123c; background: #fff1f2; }
 .button.danger:hover { background: #ffe4e6; }
+.button:disabled { cursor: wait; opacity: .65; }
 .form-card { padding: clamp(22px, 5vw, 38px); }
 .auth-card { width: min(460px, 100%); margin: 60px auto; padding: 32px; }
 .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 17px; margin-top: 24px; }
@@ -151,6 +157,7 @@ input:focus, textarea:focus, select:focus { border-color: #059669; box-shadow: 0
 .landing-venue-card { overflow: hidden; border: 1px solid #e2e8f0; border-radius: 16px; background: white; transition: .18s ease; }
 .landing-venue-card:hover { transform: translateY(-4px); box-shadow: 0 14px 30px #0f172a12; }
 .venue-art { min-height: 136px; display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 17px; background: linear-gradient(135deg, #047857, #34d399); color: white; }
+.venue-art[style*="background-image"] { background-repeat: no-repeat; }
 .landing-venue-card:nth-child(3n+2) .venue-art { background: linear-gradient(135deg, #0369a1, #38bdf8); }
 .landing-venue-card:nth-child(3n) .venue-art { background: linear-gradient(135deg, #b45309, #fbbf24); }
 .venue-art > span:first-child { border-radius: 999px; padding: 6px 10px; background: #ffffffdf; color: #0f172a; font-size: .76rem; font-weight: 800; }

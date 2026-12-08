@@ -29,8 +29,11 @@
             <button class="button secondary" type="submit">Cek slot</button>
         </form>
 
-        <form method="POST" action="{{ route('bookings.store', $venue) }}" id="bookingForm">
+        <form method="POST" action="{{ route('bookings.store', $venue) }}" id="bookingForm"
+            data-api-form="booking" data-api-url="{{ route('api.bookings.store') }}"
+            data-api-success-url="{{ route('player.dashboard') }}">
             @csrf
+            <input type="hidden" name="venue_id" value="{{ $venue->id }}">
             <input type="hidden" name="booking_date" value="{{ $bookingDate }}">
             <h2>Pilih slot jam</h2>
             <p class="muted">Slot yang sudah dipesan atau menunggu konfirmasi tidak bisa dipilih.</p>
@@ -63,6 +66,7 @@
                 <strong>Total: Rp <span id="bookingTotal">0</span></strong>
             </div>
             <button class="button primary" type="submit">Konfirmasi Booking (Bayar di Tempat)</button>
+            <div class="notice error" data-api-feedback hidden aria-live="polite"></div>
         </form>
     </section>
     <script>

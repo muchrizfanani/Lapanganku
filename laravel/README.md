@@ -18,15 +18,18 @@ From the repository root:
    ```sh
    cd laravel
    composer install
+   npm install --ignore-scripts
+   npm run build
    cp .env.example .env
    php artisan key:generate
    ```
 
 3. Set `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, and `DB_PASSWORD` in `.env` to match the local MySQL account. Generate a JWT secret with `php -r "echo bin2hex(random_bytes(32)), PHP_EOL;"` and put the result in `.env` as `JWT_SECRET`. Do not commit `.env`.
-4. Run the migrations and import a copy of the existing venue and booking records:
+4. Run the migrations, expose public venue images, and import a copy of the existing venue and booking records:
 
    ```sh
    php artisan migrate
+   php artisan storage:link
    php artisan app:import-legacy-data
    ```
 
@@ -60,6 +63,13 @@ From the repository root:
    ```
 
    Open `http://127.0.0.1:8000` for the public landing page. Use **Masuk** or **Daftar** in the top navigation. Players can select venue slots and see their booking history; owners can manage venues and confirm or reject bookings from the dashboard. Use the Laravel server for the active website; the root PHP files are retained only as a backup/reference.
+
+## Week 12–13 coursework flows
+
+- **Week 12 — Venue images:** owners must upload an image when creating a venue. Replacements are optional when editing. Images are validated as images up to 2048 KB, stored on Laravel's public disk under `storage/app/public/venues`, and served through `/storage/venues/...`. Existing imported venues without a photo continue to display with a sport-icon fallback.
+- **Week 13 — API integration:** the login and registration flows establish a JWT for the browser session. The player and owner pages use Fetch API against the protected `/api/venues` and `/api/bookings` resources for listing, venue CRUD, booking creation, and booking status updates. API errors are shown in the page; logging out clears the browser JWT.
+- **CORS:** the API permits the explicit frontend origin configured by `FRONTEND_ORIGIN`. The default is `http://localhost:5173`; set this value in `.env` if a separate frontend dev server uses another origin. Do not use `*` when sending the `Authorization` header. The Laravel Blade frontend itself is same-origin.
+- **Demo checklist:** verify venue image upload/display, player booking and booking history, owner approval/rejection, protected API requests with `Authorization: Bearer <token>`, and an allowed CORS preflight from the configured frontend origin.
 
 ## Coursework features
 

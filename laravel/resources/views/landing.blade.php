@@ -6,6 +6,7 @@
     <title>LapanganKu · Booking Lapangan Olahraga</title>
     <meta name="description" content="Temukan venue futsal, badminton, dan basket di LapanganKu.">
     <link rel="stylesheet" href="{{ asset('css/lapanganku.css') }}">
+    @vite('resources/js/app.js')
 </head>
 <body class="landing-body">
     <header class="landing-header">
@@ -28,6 +29,7 @@
     </header>
 
     <main>
+        <div class="notice success" data-api-flash hidden aria-live="polite"></div>
         <section class="landing-hero">
             <div class="landing-hero-content">
                 <span class="landing-pill">⚡ Booking mudah · Bayar langsung di venue</span>
@@ -91,7 +93,10 @@
                     <a class="button secondary" href="{{ route('home') }}#venue">Reset pencarian</a>
                 @endif
             </div>
-            <div class="landing-venue-grid">
+            <div class="landing-venue-grid" data-api-list="venues"
+                data-booking-url="{{ route('bookings.create', ['venue' => '__VENUE__']) }}"
+                data-owner="{{ auth()->check() && auth()->user()->role === 'pemilik' ? 'true' : 'false' }}"
+                data-owner-venues-url="{{ route('venues.index') }}">
                 @forelse ($venues as $venue)
                     @php
                         $statusLabel = match ($venue->status) {

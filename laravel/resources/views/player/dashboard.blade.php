@@ -12,10 +12,15 @@
         <a class="button secondary" href="{{ route('home') }}#venue">Cari Venue</a>
     </div>
 
-    <section class="venue-list">
+    <section class="venue-list" data-api-list="venues"
+        data-booking-url="{{ route('bookings.create', ['venue' => '__VENUE__']) }}">
         @forelse ($venues as $venue)
             <article class="venue-card">
-                <div class="venue-mark">{{ strtoupper(substr($venue->sport, 0, 1)) }}</div>
+                @if ($venue->image_url)
+                    <img class="venue-card-image" src="{{ $venue->image_url }}" alt="Foto {{ $venue->name }}">
+                @else
+                    <div class="venue-mark">{{ strtoupper(substr($venue->sport, 0, 1)) }}</div>
+                @endif
                 <div class="venue-info">
                     <div class="venue-title-row">
                         <h2>{{ $venue->name }}</h2>
@@ -34,7 +39,7 @@
         @endforelse
     </section>
 
-    <section class="booking-history">
+    <section class="booking-history" data-api-list="player-bookings">
         <div class="section-heading">
             <div>
                 <p class="eyebrow">AKTIVITAS</p>

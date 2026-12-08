@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Services\JwtTokenIssuer;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -11,6 +12,8 @@ use Illuminate\View\View;
 
 class AuthController extends Controller
 {
+    public function __construct(private readonly JwtTokenIssuer $tokenIssuer) {}
+
     public function showLogin(): View|RedirectResponse
     {
         if (Auth::check()) {
@@ -71,8 +74,9 @@ class AuthController extends Controller
         $user = User::create($validated);
         Auth::login($user);
         $request->session()->regenerate();
+        $apiToken = $this->tokenIssuer->issue($user)['access_token'];
 
-        return $this->redirectForRole($user->role);
+        return $this->redirectForRole($user->role)->with('api_access_token', $apiToken);
     }
 
     public function logout(Request $request): RedirectResponse
