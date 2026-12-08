@@ -28,6 +28,9 @@ class SaveVenueRequest extends FormRequest
             'price' => ['required', 'integer', 'min:0'],
             'location' => ['required', 'string', 'max:150'],
             'address' => ['required', 'string', 'max:255'],
+            'image' => $this->isMethod('post')
+                ? ['required', 'image', 'max:2048']
+                : ['nullable', 'image', 'max:2048'],
             'facilities' => ['nullable', 'string', 'max:2000'],
             'rating' => ['nullable', 'numeric', 'between:0,5'],
             'reviews' => ['nullable', 'integer', 'min:0'],

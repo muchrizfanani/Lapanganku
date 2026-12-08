@@ -10,7 +10,7 @@
         @if ($errors->any())
             <div class="notice error">{{ $errors->first() }}</div>
         @endif
-        <form method="POST" action="{{ route('login.store') }}" class="form-grid">
+        <form method="POST" action="{{ route('login.store') }}" class="form-grid" data-api-login>
             @csrf
             <label>Email
                 <input type="email" name="email" value="{{ old('email') }}" required autocomplete="username">
@@ -19,6 +19,7 @@
                 <input type="password" name="password" required autocomplete="current-password">
             </label>
             <button class="button primary" type="submit">Masuk</button>
+            <div class="notice error form-wide" data-api-feedback hidden aria-live="polite"></div>
         </form>
         <p class="auth-switch">Belum punya akun? <a href="{{ route('register') }}">Daftar sekarang</a></p>
     </section>

@@ -16,10 +16,16 @@
         <div class="notice error">{{ $errors->first() }}</div>
     @endif
 
-    <section class="venue-list">
+    <section class="venue-list" data-api-list="owner-venues"
+        data-show-url="{{ route('venues.show', ['venue' => '__VENUE__']) }}"
+        data-edit-url="{{ route('venues.edit', ['venue' => '__VENUE__']) }}">
         @forelse ($venues as $venue)
             <article class="venue-card">
-                <div class="venue-mark">{{ strtoupper(substr($venue->sport, 0, 1)) }}</div>
+                @if ($venue->image_url)
+                    <img class="venue-card-image" src="{{ $venue->image_url }}" alt="Foto {{ $venue->name }}">
+                @else
+                    <div class="venue-mark">{{ strtoupper(substr($venue->sport, 0, 1)) }}</div>
+                @endif
                 <div class="venue-info">
                     <div class="venue-title-row">
                         <h2>{{ $venue->name }}</h2>
@@ -32,7 +38,9 @@
                 <div class="actions">
                     <a class="button secondary" href="{{ route('venues.show', $venue) }}">Detail</a>
                     <a class="button secondary" href="{{ route('venues.edit', $venue) }}">Edit</a>
-                    <form method="POST" action="{{ route('venues.destroy', $venue) }}" onsubmit="return confirm('Hapus venue ini?')">
+                    <form method="POST" action="{{ route('venues.destroy', $venue) }}"
+                        data-api-delete-url="{{ route('api.venues.destroy', $venue) }}"
+                        onsubmit="return confirm('Hapus venue ini?')">
                         @csrf
                         @method('DELETE')
                         <button class="button danger" type="submit">Hapus</button>

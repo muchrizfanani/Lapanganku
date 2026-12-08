@@ -19,7 +19,8 @@ class RegistrationTest extends TestCase
             'role' => 'pemain',
             'password' => 'secure-password',
             'password_confirmation' => 'secure-password',
-        ])->assertRedirect(route('player.dashboard'));
+        ])->assertRedirect(route('player.dashboard'))
+            ->assertSessionHas('api_access_token');
 
         $this->assertAuthenticatedAs(User::query()->where('email', 'pemain@example.test')->firstOrFail());
         $this->assertDatabaseHas('users', [

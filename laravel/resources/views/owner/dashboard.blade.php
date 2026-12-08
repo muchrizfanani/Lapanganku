@@ -31,7 +31,7 @@
         </article>
     </section>
 
-    <section class="booking-history owner-bookings">
+    <section class="booking-history owner-bookings" data-api-list="owner-bookings">
         <div class="section-heading">
             <p class="eyebrow">AKTIVITAS VENUE</p>
             <h2>Daftar Booking Masuk</h2>
@@ -65,12 +65,14 @@
                 </div>
                 @if ($booking->status === 'pending')
                     <div class="owner-booking-actions">
-                        <form method="POST" action="{{ route('bookings.status', $booking) }}">
+                        <form method="POST" action="{{ route('bookings.status', $booking) }}"
+                            data-api-status-url="{{ route('api.bookings.update', $booking) }}">
                             @csrf
                             <input type="hidden" name="status" value="confirmed">
                             <button class="button primary" type="submit">✓ Terima Booking</button>
                         </form>
-                        <form method="POST" action="{{ route('bookings.status', $booking) }}">
+                        <form method="POST" action="{{ route('bookings.status', $booking) }}"
+                            data-api-status-url="{{ route('api.bookings.update', $booking) }}">
                             @csrf
                             <input type="hidden" name="status" value="rejected">
                             <button class="button danger" type="submit">✕ Tolak</button>

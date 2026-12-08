@@ -1,5 +1,8 @@
 @php($value = fn (string $field, mixed $default = '') => old($field, $venue?->{$field} ?? $default))
-<form method="POST" action="{{ $action }}" class="form-grid">
+@php($apiUrl = $method === 'POST' ? route('api.venues.store') : route('api.venues.update', $venue))
+<form method="POST" action="{{ $action }}" class="form-grid" enctype="multipart/form-data"
+    data-api-form="venue" data-api-url="{{ $apiUrl }}" data-api-method="{{ $method }}"
+    data-api-success-url="{{ route('venues.index') }}">
     @csrf
     @if ($method !== 'POST')
         @method($method)
@@ -22,6 +25,15 @@
     <label class="form-wide">Alamat
         <input name="address" value="{{ $value('address') }}" maxlength="255" required>
     </label>
+    <label class="form-wide">Foto venue
+        <input type="file" name="image" accept="image/*" @required($method === 'POST')>
+        <span class="muted">Format gambar, maksimal 2048 KB.</span>
+    </label>
+    @if ($venue?->image_url)
+        <div class="form-wide">
+            <img class="venue-form-image" src="{{ $venue->image_url }}" alt="Foto {{ $venue->name }}">
+        </div>
+    @endif
     <label class="form-wide">Fasilitas
         <textarea name="facilities" rows="3" maxlength="2000">{{ $value('facilities') }}</textarea>
     </label>
@@ -45,4 +57,5 @@
         <a class="button secondary" href="{{ route('venues.index') }}">Batal</a>
         <button class="button primary" type="submit">Simpan Venue</button>
     </div>
+    <div class="notice error form-wide" data-api-feedback hidden aria-live="polite"></div>
 </form>

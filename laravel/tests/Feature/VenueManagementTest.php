@@ -5,6 +5,8 @@ namespace Tests\Feature;
 use App\Models\User;
 use App\Models\Venue;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class VenueManagementTest extends TestCase
@@ -13,6 +15,7 @@ class VenueManagementTest extends TestCase
 
     public function test_owner_can_create_update_and_delete_a_venue(): void
     {
+        Storage::fake('public');
         $owner = User::factory()->create(['role' => 'pemilik']);
         $this->actingAs($owner, 'web');
 
@@ -28,19 +31,30 @@ class VenueManagementTest extends TestCase
             'status' => 'available',
         ];
 
-        $this->post(route('venues.store'), $attributes, ['Accept' => 'text/html'])
+        $this->post(route('venues.store'), [...$attributes, 'image' => UploadedFile::fake()->image('court.jpg')], ['Accept' => 'text/html'])
             ->assertRedirect(route('venues.index'));
 
         $venue = Venue::query()->where('name', 'Lapangan Contoh')->firstOrFail();
         $this->assertSame($owner->id, $venue->owner_id);
+        $originalImage = $venue->image;
+        Storage::disk('public')->assertExists($originalImage);
 
-        $this->put(route('venues.update', $venue), [...$attributes, 'price' => 150000], ['Accept' => 'text/html'])
+        $this->put(route('venues.update', $venue), [
+            ...$attributes,
+            'price' => 150000,
+            'image' => UploadedFile::fake()->image('court-updated.jpg'),
+        ], ['Accept' => 'text/html'])
             ->assertRedirect(route('venues.index'));
         $this->assertDatabaseHas('venues', ['id' => $venue->id, 'price' => 150000]);
+        $venue->refresh();
+        $this->assertNotSame($originalImage, $venue->image);
+        Storage::disk('public')->assertMissing($originalImage);
+        Storage::disk('public')->assertExists($venue->image);
 
         $this->delete(route('venues.destroy', $venue), [], ['Accept' => 'text/html'])
             ->assertRedirect(route('venues.index'));
         $this->assertDatabaseMissing('venues', ['id' => $venue->id]);
+        Storage::disk('public')->assertMissing($venue->image);
     }
 
     public function test_venue_validation_and_owner_access_are_enforced(): void
@@ -50,10 +64,32 @@ class VenueManagementTest extends TestCase
             ->from(route('venues.create'))
             ->post(route('venues.store'), ['name' => '', 'sport' => 'Futsal'], ['Accept' => 'text/html'])
             ->assertRedirect(route('venues.create'))
-            ->assertSessionHasErrors(['name', 'price', 'location', 'address']);
+            ->assertSessionHasErrors(['name', 'price', 'location', 'address', 'image']);
 
         $player = User::factory()->create(['role' => 'pemain']);
         $this->actingAs($player)->get(route('venues.index'))->assertForbidden();
+    }
+
+    public function test_venue_image_must_be_an_image_within_the_size_limit(): void
+    {
+        $owner = User::factory()->create(['role' => 'pemilik']);
+        $this->actingAs($owner);
+        $attributes = [
+            'name' => 'Lapangan Validasi',
+            'sport' => 'Futsal',
+            'price' => 125000,
+            'location' => 'Bandung',
+            'address' => 'Jalan Olahraga 1',
+            'status' => 'available',
+        ];
+
+        $this->from(route('venues.create'))
+            ->post(route('venues.store'), [...$attributes, 'image' => UploadedFile::fake()->create('document.pdf', 12, 'application/pdf')])
+            ->assertSessionHasErrors('image');
+
+        $this->from(route('venues.create'))
+            ->post(route('venues.store'), [...$attributes, 'image' => UploadedFile::fake()->image('large.jpg')->size(2049)])
+            ->assertSessionHasErrors('image');
     }
 
     public function test_guest_is_sent_to_the_login_page(): void
